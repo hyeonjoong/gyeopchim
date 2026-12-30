@@ -1,0 +1,12 @@
+{"type": "user", "uuid": "u1", "timestamp": "2026-03-02T11:59:00Z", "message": {"role": "user", "content": "Please do the yearly filing"}}
+{"type": "assistant", "timestamp": "2026-03-02T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": "tax-return"}}]}}
+{"type": "assistant", "timestamp": "2026-09-20T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t2", "name": "Skill", "input": {"skill": "tax-return"}}]}}
+{"type": "attachment", "timestamp": "2026-12-10T11:58:00Z", "attachment": {"type": "skill_listing", "isInitial": true, "names": ["minutes", "meeting-notes", "invoice-check", "palette"], "skillCount": 4, "content": "- minutes: Write minutes from a meeting transcript. Use when the user says \"write up the meeting\" or shares a recording transcript.\n- meeting-notes: Write minutes\u2026\n- invoice-check: Compare an\u2026\n- palette: Colour palettes."}}
+{"type": "user", "uuid": "u2", "timestamp": "2026-12-10T11:59:00Z", "message": {"role": "user", "content": "Write up the meeting from this morning"}}
+{"type": "assistant", "timestamp": "2026-12-10T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t3", "name": "Skill", "input": {"skill": "minutes"}}]}}
+{"type": "user", "uuid": "u3", "timestamp": "2026-12-11T11:59:00Z", "message": {"role": "user", "content": "Use the minutes skill on this file"}}
+{"type": "assistant", "timestamp": "2026-12-11T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t4", "name": "Skill", "input": {"skill": "minutes"}}]}}
+{"type": "user", "uuid": "u4", "timestamp": "2026-12-12T11:59:00Z", "message": {"role": "user", "content": "<command-name>/minutes</command-name>"}}
+{"type": "user", "uuid": "u5", "timestamp": "2026-12-14T11:59:00Z", "message": {"role": "user", "content": "Is this supplier right?"}}
+{"type": "assistant", "timestamp": "2026-12-14T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t5", "name": "Skill", "input": {"skill": "bill-review"}}]}}
+{"type": "assistant", "timestamp": "2026-12-14T12:00:00Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t5", "name": "Skill", "input": {"skill": "bill-review"}}]}}

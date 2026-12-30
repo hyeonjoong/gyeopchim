@@ -1,0 +1,104 @@
+release-notes: Write release notes from merged pull requests. Use when a version is tagged or the user asks "what changed in this release".
+changelog-writer: Keep CHANGELOG.md up to date from commits and merged pull requests. Use when a version is about to be tagged.
+commit-message: Write a commit message from the staged diff. Use when the user says "commit this".
+pr-description: Write a pull request description from the branch diff. Use when the user opens a pull request.
+pr-review: Review a pull request for bugs, missing tests and unclear names. Use when the user says "review this PR".
+code-critic: Read a diff and point out bugs and missing tests. Use when the user says "review this PR" or "look over my code".
+security-scan: Look for injection, leaked secrets and unsafe defaults in a diff. Use before a release or when asked for a security review.
+secret-finder: Search the repository history for leaked secrets and API keys. Use before a repository is made public.
+db-migrate: Write a database migration with a rollback. Use when a table or column changes.
+db-index: Suggest database indexes from slow queries. Use when a query is slow.
+sql-writer: Write SQL queries from a question in plain words. Use when the user asks for data from the warehouse.
+sql-tuner: Rewrite slow SQL queries and explain the query plan. Use when a query is slow.
+postgres-tips: Postgres reference: indexes, partitions, vacuum and slow queries. Use when working with Postgres.
+api-docs: Generate API reference pages from code comments. Use when an endpoint changes.
+api-design: Design REST endpoints with names, status codes and errors. Use when a new endpoint is planned.
+api-client: Generate a typed API client from an OpenAPI file. Use when the OpenAPI file changes.
+unit-tests: Write unit tests for a function or module. Use when code has no tests.
+e2e-tests: Write browser tests with Playwright. Use when a page or a user flow changes.
+flaky-tests: Find out why a test fails only sometimes. Use when CI is red for no clear reason.
+ci-fix: Read CI logs and fix the failing job. Use when CI is red.
+docker-slim: Make Docker images smaller. Use when an image is large or a build is slow.
+docker-compose: Write a compose file for local services. Use when a project needs a database or queue on a laptop.
+k8s-debug: Debug pods that crash or stay pending in Kubernetes. Use when a deployment does not come up.
+k8s-deploy: Write Kubernetes manifests and roll out a deployment. Use when a service is shipped to the cluster.
+helm-chart: Create and update Helm charts for Kubernetes services. Use when a service is shipped to the cluster.
+csv-clean: Clean CSV files: headers, dates, duplicate rows, encodings. Use when a CSV file is messy.
+excel-report: Build an Excel workbook with formulas and charts from a CSV file. Use when the user wants a spreadsheet.
+xlsx-tools: Read, create and edit Excel workbooks (.xlsx). Use when the user mentions a spreadsheet or an .xlsx file.
+sheet-formulas: Write and repair spreadsheet formulas for Excel and Google Sheets. Use when a formula returns an error.
+chart-maker: Draw charts from tables: bar, line, scatter. Use when the user wants a chart or graph.
+dashboard: Build an HTML dashboard with charts and filters from tables. Use when the user wants a dashboard.
+slide-deck: Create slide decks as .pptx with speaker notes. Use when the user mentions slides, a deck or a presentation.
+pitch-deck: Create an investor pitch deck: problem, market, traction, ask. Use when the user prepares a pitch or presentation for investors.
+poster: Lay out an academic poster in LaTeX. Use when the user goes to a conference with a poster.
+talk-coach: Turn a paper into a conference talk with timing for each slide. Use when the user prepares a presentation.
+word-docs: Create and edit Word documents (.docx) with headings, tables and tracked changes. Use when the user mentions a Word file.
+letter-writer: Write formal letters as Word documents. Use when the user needs a letter.
+pdf-forms: Fill in PDF forms. Use when the user has a PDF form.
+pdf-extract: Extract text and tables from PDF files. Use when the user wants data out of a PDF.
+pdf-merge: Merge, split and rotate PDF files. Use when the user wants to combine PDF files.
+ocr: Read text from scanned pages and photos. Use when a PDF or picture has no selectable text.
+translate-ko: Translate documents between Korean and English and keep the layout. Use when the user asks for a translation.
+translate-any: Translate text between languages with a glossary. Use when the user says "translate this".
+proofread: Correct spelling and grammar and leave the meaning alone. Use when the user says "proofread this".
+plain-english: Rewrite text in plain English for a general reader. Use when a text is hard to read.
+tone-edit: Change the tone of an email or letter. Use when the user says "make this friendlier".
+email-draft: Draft emails and replies. Use when the user says "reply to this" or needs to write an email.
+email-triage: Sort unread email by urgency and draft short replies. Use when the user says "go through my inbox".
+calendar-plan: Plan the week from the calendar and open tasks. Use when the user says "plan my week".
+meeting-prep: Collect documents and open questions before a meeting. Use when a meeting is coming up.
+meeting-minutes: Write minutes and action items from a meeting transcript. Use when the user shares a transcript.
+action-items: Extract action items with owners and dates from meeting notes or a transcript. Use after a meeting.
+lit-search: Search PubMed and arXiv for papers on a question. Use when the user looks for literature.
+lit-review: Write a literature review with a search record and a table of papers. Use when the user asks for a review of the literature.
+cite-check: Check that every reference exists and supports the sentence. Use before a manuscript is submitted.
+ref-format: Format references in the style of a journal. Use before a manuscript is submitted.
+journal-pick: Suggest journals for a manuscript by scope and speed. Use when the user asks where to submit.
+cover-letter: Write a cover letter to a journal editor. Use when a manuscript is submitted.
+reviewer-reply: Answer reviewer comments point by point. Use when a manuscript comes back with comments.
+stats-test: Choose a statistical test and check its assumptions. Use when the user compares groups.
+power-calc: Calculate sample size and statistical power. Use when a study is planned.
+survival: Fit Kaplan-Meier curves and Cox models. Use when the user has time to event data.
+regress: Fit linear and logistic regression models and check assumptions. Use when the user models an outcome.
+invoice-read: Read supplier invoices and list amounts, dates and tax numbers. Use when the user shares an invoice.
+expense-report: Collect receipts and invoices into an expense report. Use at the end of a trip or month.
+contract-review: 계약서에서 위험한 조항을 찾아 표로 정리한다. 사용자가 "계약서 검토해줘"라고 하면 쓴다.
+nda-check: 비밀유지계약서 조항을 회사 표준과 대조한다. "계약서 검토해줘", "NDA 봐줘"라고 하면 쓴다.
+report-ko: 주간 보고서 초안을 쓴다. 사용자가 "주간 보고 써줘"라고 하면 쓴다.
+report-summary: 긴 보고서를 한 쪽으로 요약한다. 보고서 파일을 주고 "요약해줘"라고 하면 쓴다.
+article-summary: 기사와 논문을 세 줄로 요약한다. 링크를 주고 "요약해줘"라고 하면 쓴다.
+spell-ko: 한국어 맞춤법과 띄어쓰기를 고친다. "맞춤법 봐줘"라고 하면 쓴다.
+polish-ko: 한국어 문장을 자연스럽게 다듬고 맞춤법과 띄어쓰기를 고친다. "문장 다듬어줘"라고 하면 쓴다.
+gov-plan: 정부 지원사업 사업계획서를 쓴다. 공고문을 받으면 쓴다.
+biz-plan: 사업계획서의 시장, 매출, 예산을 검토한다. 사업계획서를 받으면 쓴다.
+prod-logs: Read production logs and find the first error. Use when a service is down.
+incident: Lead an incident: timeline, owner, updates. Use when a service is down.
+postmortem: Write a postmortem from the incident timeline. Use after an incident.
+image-resize: Resize and compress images. Use when an image is too large.
+icon-maker: Draw simple SVG icons. Use when the user needs an icon.
+web-design: Design a landing page in HTML and CSS. Use when the user wants a page that looks good.
+react-ui: Build React components with states and tests. Use when the user wants a component.
+css-fix: Find why a layout breaks and fix the CSS. Use when a page looks wrong.
+a11y: Check a page for contrast, labels and keyboard use. Use when a page is finished.
+harbor-mail: Harbor Mail: Send, read and manage email.
+harbor-mail-send: Harbor Mail: Send an email.
+harbor-mail-read: Harbor Mail: Read a message and its headers.
+harbor-mail-reply: Harbor Mail: Reply to a message in its thread.
+harbor-mail-watch: Harbor Mail: Watch for new messages and print them.
+harbor-files: Harbor Files: Manage files, folders and shares.
+harbor-files-upload: Harbor Files: Upload a file to a folder.
+harbor-files-share: Harbor Files: Share a file or folder with a person.
+harbor-calendar: Harbor Calendar: Manage calendars and events.
+harbor-calendar-add: Harbor Calendar: Create a new event.
+harbor-calendar-today: Harbor Calendar: Show the events of today.
+harbor-tables: Harbor Tables: Read and write tables.
+harbor-tables-append: Harbor Tables: Append a row to a table.
+harbor-tables-read: Harbor Tables: Read values from a table.
+harbor-notes: Harbor Notes: Manage notes and lists.
+harbor-chat: Harbor Chat: Manage rooms and messages.
+harbor-chat-send: Harbor Chat: Send a message to a room.
+mail-helper: Send, read and sort email in any mail program. Use when the user talks about email.
+file-share: Upload files and share them by link. Use when the user wants to share a file.
+table-tools: Read, write and append rows in tables. Use when the user works with a table.
+room-chat: Send messages to chat rooms. Use when the user wants to post a message.
