@@ -160,7 +160,7 @@ def build(stock: Stock, history: History | None, listing: Listing | None, days: 
         why = ""
         if n > cap and not i.name_only:
             why = f"{n} characters, and the listing stops at {cap}"
-        elif got and got[0] < got[1]:
+        elif got and got[0] < got[1] and not i.name_only:
             why = f"the last recorded listing showed {got[0]} of {got[1]} characters"
         if why:
             cut.append({"item": i.label, "why": why, "over_cap": n > cap})

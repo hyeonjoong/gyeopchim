@@ -368,8 +368,6 @@ def test_pair_and_names_given_twice(home, capsys):
     items = take_stock(home).items
     d = compare_two(items, *find(items, "user/invoice-check", "bill-review"))
     assert d["shared"][0] == '"check this invoice"' and "purchase" in d["only_a"] and "supplier" in d["only_b"]
-    with pytest.raises(LookupError, match="is there 2 times"):
-        find(items, "minutes", "palette")
     assert main(["pair", "palette", "palette", "--home", str(home)]) == 0
     assert "The bare name reaches palette (user): both load" in capsys.readouterr().out
     assert main(["pair", "nothing", "palette", "--home", str(home)]) == 2
@@ -442,3 +440,84 @@ def test_dates_are_the_only_thing_kept_from_messages(tmp_path):
     session(tmp_path, [said("2026-12-01", "a private sentence"), called("2026-12-01", "x", "1")])
     h = scan(transcripts(tmp_path))
     assert "private" not in repr(h) and h.last - h.first == timedelta(0)
+
+
+def test_a_shared_product_name_alone_is_not_a_shared_request(tmp_path):
+    skill(tmp_path, "contacts", "Acme Cloud Suite: Look up phone numbers.", "one")
+    skill(tmp_path, "backups", "Acme Cloud Suite: Restore old disks.", "two")
+    assert claims(take_stock(tmp_path).items, set()) == []
+    skill(tmp_path, "phone-book", "Acme Cloud Suite: Print phone numbers.", "three")
+    got = [(c.a.name, c.b.name) for c in claims(take_stock(tmp_path).items, set())]
+    assert got == [("contacts", "phone-book")]
+
+
+def test_a_server_name_with_spaces_or_dots_gets_its_calls(tmp_path):
+    (tmp_path / ".claude.json").write_text(json.dumps({"mcpServers": {"Team Wiki v2.1": {"command": "x"}}}), encoding="utf-8")
+    session(tmp_path, [called("2026-12-20", "", "1", "mcp__Team_Wiki_v2_1__find")])
+    d = build(take_stock(tmp_path), scan(transcripts(tmp_path)), None, 60, TODAY)
+    assert [(r["item"], r["calls"]) for r in d["use"]["rows"]] == [("Team Wiki v2.1 (user)", 1)]
+    assert d["use"]["not_installed_here"] == {}
+
+
+def test_a_name_only_skill_is_not_called_cut(tmp_path):
+    skill(tmp_path, "plants", "Water the plants when asked.")
+    listing = parse_listing({}, {"names": ["plants"], "content": "- plants"})
+    assert [c["item"] for c in build(take_stock(tmp_path), None, listing, 60, TODAY)["cut"]] == ["plants (user)"]
+    (tmp_path / "settings.json").write_text('{"skillOverrides": {"plants": "name-only"}}', encoding="utf-8")
+    assert build(take_stock(tmp_path), None, listing, 60, TODAY)["cut"] == []
+
+
+def test_a_comment_after_a_quoted_value_is_dropped():
+    assert frontmatter('---\ndescription: "Fold: paper #1" # draft\n---\n')[0]["description"] == "Fold: paper #1"
+    assert frontmatter("---\ndescription: 'It''s paper' # draft\n---\n")[0]["description"] == "It's paper"
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="no named pipes here")
+def test_a_named_pipe_in_a_skill_folder_does_not_hang(tmp_path):
+    os.mkfifo(skill(tmp_path, "plants", "Water the plants when asked.").parent / "pipe")
+    r = subprocess.run([sys.executable, "-m", "gyeopchim", "look", "--home", str(tmp_path)], capture_output=True, timeout=30)
+    assert r.returncode == 0
+
+
+@pytest.mark.skipif(os.name == "nt", reason="pipes close differently")
+def test_a_closed_pipe_is_no_error():
+    read_end, write_end = os.pipe()
+    os.close(read_end)
+    r = subprocess.run([sys.executable, "-m", "gyeopchim", "look", "--home", str(EXAMPLE)], stdout=write_end, stderr=subprocess.PIPE, timeout=30)
+    os.close(write_end)
+    assert (r.returncode, r.stderr) == (0, b"")
+
+
+def test_two_stubs_with_different_descriptions_are_not_copies(tmp_path):
+    skill(tmp_path, "bake", "Bake bread at dawn.", "Run the script.")
+    skill(tmp_path, "sail", "Rig a small boat.", "Run the script.")
+    assert copies(take_stock(tmp_path).items) == []
+    skill(tmp_path, "oven", "Bake bread at dawn.", "Run the script.")
+    assert [(c.a.name, c.b.name, c.same) for c in copies(take_stock(tmp_path).items)] == [("bake", "oven", True)]
+
+
+def test_a_skill_and_a_command_of_one_name_can_both_be_compared(home, capsys):
+    assert main(["pair", "minutes", "meeting-notes", "--home", str(home)]) == 0
+    assert capsys.readouterr().out.startswith("# minutes (user) and meeting-notes (user)\n\nThey are the same.")
+    items = take_stock(home).items
+    assert [i.kind for i in find(items, "user/minutes", "command:user/minutes")] == ["skill", "command"]
+
+
+def test_every_name_offered_for_an_unclear_one_works(tmp_path):
+    skill(tmp_path, "plants", "Water the plants.")
+    skill(tmp_path, "other", "Fold paper.")
+    skill(tmp_path, "a", "Sail a boat.").write_text("---\nname: plants\ndescription: Sail a boat.\n---\nx\n", encoding="utf-8")
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "plants.md").write_text("---\nname: plants\ndescription: Grow plants.\n---\nx\n", encoding="utf-8")
+    items = take_stock(tmp_path).items
+    with pytest.raises(LookupError, match="plants is there 3 times") as e:
+        find(items, "plants", "other")
+    offered = e.value.args[0].split("Use one of: ")[1].split(", ")
+    assert len({find(items, q, "other")[0].path for q in offered}) == 3
+
+
+def test_a_fresh_clone_of_the_example_gives_five_proposals(home):
+    now = datetime(2026, 12, 30, 12).timestamp()
+    for f in home.rglob("*.md"):
+        os.utime(f, (now, now))
+    assert [p["do"] for p in result(home)["proposals"]] == ["merge", "rewrite", "rewrite", "keep", "keep"]

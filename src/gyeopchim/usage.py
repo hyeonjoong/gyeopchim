@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -190,6 +191,11 @@ class Use:
         return max(self.days, default=None)
 
 
+def _server(name: str) -> str:
+    """An MCP server as it stands in a tool name: every other character is an underscore there."""
+    return re.sub(r"[^a-z0-9_-]", "_", name.lower())
+
+
 def assign(items: list[Item], h: History, since: date) -> tuple[dict[int, Use], dict[str, int]]:
     """Give every call to the installed item it reached. Days are kept for all time, the three counts from `since` on."""
     index: dict[tuple[str, str], Item] = {}
@@ -207,6 +213,9 @@ def assign(items: list[Item], h: History, since: date) -> tuple[dict[int, Use], 
     for i in items:  # the folder name of a skill calls it too
         if i.kind == "skill" and not i.source.startswith("plugin:"):
             index.setdefault(("skill", i.path.parent.name.lower()), i)
+    for i in items:
+        if i.kind == "mcp":
+            index.setdefault(("mcp", _server(i.call)), index[("mcp", i.call.lower())])
     use = {id(i): Use() for i in items}
     unknown: dict[str, int] = {}
     for kind, name, day, by in h.calls:

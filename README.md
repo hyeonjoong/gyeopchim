@@ -10,7 +10,7 @@ Gyeopchim is Korean for overlap. The tool reads and reports. It never removes, s
 
 ## Output
 
-From the invented collection in this repository (`gyeopchim use --home examples/home`), shortened:
+From the invented collection in this repository (`gyeopchim use --home examples/home`), shortened. It was made on 2026-12-30 with files older than 60 days. In a fresh clone the files are new, and new files are never proposed for switching off, so you see five proposals and other remarks. On a later day, fewer calls fall within the 60 days.
 
 ```
 ## Copies (1)
@@ -69,15 +69,15 @@ gyeopchim use --days 60
 gyeopchim pair minutes meeting-notes
 ```
 
-`look` checks what is installed. `use` adds the calls found in past transcripts, lists what was not called, and only then may propose to switch something off. `pair` shows how two items differ. When a name is installed twice, write the source in front: `user/pdf`, `synced/pdf`, `plugin:office/pdf`.
+`look` checks what is installed. `use` adds the calls found in past transcripts, lists what was not called, and only then may propose to switch something off. `pair` shows how two items differ; put two names from your own list in place of the ones above. When a name is installed twice, write the source in front: `user/palette`, `synced/palette`, `plugin:office/palette`. If a skill and a command share a name, the name means the skill, and `command:user/minutes` the command.
 
 `--json` prints JSON. The normal output is Markdown, and `--out report.md` writes it to a new file. `--all` shows every row, `--project` names the project folder, `--home` another Claude Code folder.
 
 ## How it works
 
 - Places: `~/.claude/skills`, its `synced` folder, `commands`, `agents`, installed and synced plugins, the same folders in the project's `.claude`, and MCP servers from `.claude.json` and `.mcp.json`. The command, address and keys of a server are never printed.
-- Copies: the same text, description and files under any name, or at least 80% of the same five-word runs. Then the difference is shown. Two MCP entries with the same command or address are named too, but Claude Code connects to such a server once, so nothing is proposed for them.
-- Same requests: words, word pairs and quoted phrases that two descriptions share. Rare words weigh more. Sentences such as "do not use for" are left out. English plurals and Korean particles are stripped. A pair is listed when it shares a quoted phrase (in English, of two words or more), or three words and 40% of the weight. Parts of one set, such as `mail-box-send` and `mail-box-read` from the same place, are listed only for a quoted phrase, because their author split them by what they do. If one description names the other skill, it is marked as possibly on purpose.
+- Copies: the same text, description and files under any name, or at least 80% of the same five-word runs (in a text of nine words or more, unless the descriptions are the same). Then the difference is shown. Two MCP entries with the same command or address are named too, but Claude Code connects to such a server once, so nothing is proposed for them.
+- Same requests: words, word pairs and quoted phrases that two descriptions share. Rare words weigh more. Sentences such as "do not use for" are left out. English plurals and Korean particles are stripped. A pair is listed when it shares a quoted phrase (in English, of two words or more), or three words and 40% of the weight, unless all of those words belong to a product name written with capitals, such as Acme Cloud Suite. Parts of one set, such as `mail-box-send` and `mail-box-read` from the same place, are listed only for a quoted phrase, because their author split them by what they do. If one description names the other skill, it is marked as possibly on purpose.
 - Cut descriptions: Claude Code stops each description at 1,536 characters, gives the whole listing 1% of the context window, and drops descriptions of the least used skills when that is exceeded ([skills page](https://code.claude.com/docs/en/skills.md), read 2026-12-30). Transcripts record the listing that was sent, so gyeopchim reports what the model got in the newest one. Your settings for the cap, the share and `skillOverrides` are respected.
 - Name clashes: which one the bare name reaches, by the rules in the skills, subagents and MCP pages of the documentation. Where the pages are silent, it says unclear.
 - Calls: each one is typed as `/name`, named in the message before it, or chosen by the agent alone.
@@ -92,9 +92,9 @@ Claude Code has its own `/skill-doctor` for the cost and use of each skill and `
 
 ## Tested
 
-34 tests on invented collections with known answers, including hand-counted tokens, days and calls. The tool was also run read-only on one real collection and finished without an error.
+44 tests on invented collections with known answers, including hand-counted tokens, days and calls. The tool was also run read-only on one real collection and finished without an error.
 
-The overlap list was judged once on an invented collection of 104 skills (`tests/invented.txt`). It shows 21 pairs. Read one by one, all 21 could be meant by the same plain request. Of the 9 nearest pairs it leaves out, 2 should have been in. The same reviewer wrote the collection, tuned the rule and judged the pairs, so expect worse on yours: short descriptions that share a product name are the usual false alarm. No trial has shown that following the proposals makes an agent better.
+The overlap list was judged once on an invented collection of 104 skills (`tests/invented.txt`). It shows 21 pairs. Read one by one, all 21 could be meant by the same plain request. Of the 9 nearest pairs it leaves out, 2 should have been in. The same reviewer wrote the collection, tuned the rule and judged the pairs, so expect worse on yours: short descriptions that share a product name and one more word are the usual false alarm. No trial has shown that following the proposals makes an agent better.
 
 ## Limits
 

@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -56,10 +57,21 @@ def parser() -> argparse.ArgumentParser:
 def find(items: list[Item], a: str, b: str) -> tuple[Item, Item]:
     """Two items by name. Write source/name, such as user/pdf or plugin:office/pdf, when a name is there twice."""
 
+    def ways(i: Item) -> list[str]:
+        return [f"{i.source}/{i.name}", f"{i.kind}:{i.source}/{i.name}", str(i.path)]
+
     def hits(q: str) -> list[Item]:
         q = q.lower()
-        full = [i for i in items if q in (i.call.lower(), i.label.lower(), f"{i.source}/{i.name}".lower())]
-        return full or [i for i in items if i.name.lower() == q]
+        full = [i for i in items if q in (i.call.lower(), i.label.lower(), *(w.lower() for w in ways(i)))]
+        found = full or [i for i in items if i.name.lower() == q]
+        if len(found) == 2 and {i.kind for i in found} == {"skill", "command"} and found[0].source == found[1].source:
+            found = [i for i in found if i.kind == "skill"]  # the bare name reaches the skill, not the command file
+        return found
+
+    every = Counter(w.lower() for i in items for w in ways(i))
+
+    def unique(i: Item) -> str:
+        return next((w for w in ways(i) if every[w.lower()] == 1), str(i.path))
 
     if a.lower() == b.lower():
         two = [i for i in items if a.lower() in (i.call.lower(), i.name.lower())]
@@ -71,7 +83,7 @@ def find(items: list[Item], a: str, b: str) -> tuple[Item, Item]:
         if not h:
             raise LookupError(f"Nothing installed is called {q}.")
         if len(h) > 1:
-            raise LookupError(f"{q} is there {len(h)} times. Use one of: " + ", ".join(f"{i.source}/{i.name}" for i in h))
+            raise LookupError(f"{q} is there {len(h)} times. Use one of: " + ", ".join(unique(i) for i in h))
         out.append(h[0])
     if out[0] is out[1]:
         raise LookupError(f"{a} and {b} are the same item.")
@@ -153,10 +165,11 @@ def main(argv: list[str] | None = None) -> int:
                 f.write(text)
             print(f"Written to {a.out}")
         else:
-            print(text, end="")
+            print(text, end="", flush=True)
+    except BrokenPipeError:  # the reader, such as head, has seen enough
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+        return 0
     except (LookupError, OSError) as e:
         print(f"gyeopchim: {e.args[0] if isinstance(e, LookupError) else e}", file=sys.stderr)
         return 2
-    except BrokenPipeError:
-        return 0
     return 0

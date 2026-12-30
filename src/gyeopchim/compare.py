@@ -26,6 +26,7 @@ says or if on in to of by as at is be do an a
 JOSA = ("에서는 으로는 이라고 하세요 해주세요 에서 에게 으로 까지 부터 하고 하는 하기 하면 한다 해줘 이나 라고 할 한 을 를 이 가 은 는 와 과 의 에 로 도 만 나").split()
 WORD = re.compile(r"[a-z][a-z0-9+#]*|[\uac00-\ud7a3]+")
 QUOTED = re.compile(r"\"([^\"\n]{2,60})\"|(?<![\w'])'([^'\n]{2,60})'(?![A-Za-z0-9_'])|\u201c([^\u201c\u201d\n]{2,60})\u201d")
+NAME = re.compile(r"\b[A-Z][A-Za-z0-9]*(?: [A-Z][A-Za-z0-9]*)+")
 NOT = re.compile(r"\b(?:do not|don't|not) (?:use|invoke|trigger|for|load)\b|\bskip (?:if|when|for|only)\b|\bnever use\b|쓰지 (?:않|마|말)|사용하지 (?:않|마|말)|제외", re.I)
 WHEN = re.compile(
     r"\bwhen(?:ever)?\b|\buse (?:this|it|for|to|if|before|after|in|on|with|as|at|the|only|proactively)\b|\btriggers?\b|\bif (?:the|you|a)\b"
@@ -78,6 +79,11 @@ def terms(text: str) -> dict[str, str]:
     return out
 
 
+def name_words(text: str) -> set[str]:
+    """Words inside names of two or more capitalised words, such as Acme Cloud Mail."""
+    return {_stem(w) for run in NAME.findall(text) for w in run.lower().split()}
+
+
 @dataclass
 class Claim:
     a: Item
@@ -124,17 +130,18 @@ def group(i: Item) -> str:
 def claims(items: list[Item], skip: set[frozenset]) -> list[Claim]:
     out = []
     for g in ("skill", "agent"):
-        some = [(i, terms(i.text)) for i in items if group(i) == g and not i.hidden]
-        rare = rarity([t for _, t in some])
-        for n, (a, ta) in enumerate(some):
-            for b, tb in some[n + 1 :]:
+        some = [(i, terms(i.text), name_words(i.text)) for i in items if group(i) == g and not i.hidden]
+        rare = rarity([t for _, t, _ in some])
+        for n, (a, ta, na) in enumerate(some):
+            for b, tb, nb in some[n + 1 :]:
                 if frozenset((id(a), id(b))) in skip or ta.keys().isdisjoint(tb):
                     continue
                 c = claim(a, b, ta, tb, rare)
-                words = sum(1 for k in ta if k in tb and " " not in k and not k.startswith("q:"))
+                shared = {k for k in ta if k in tb and " " not in k and not k.startswith("q:")}
                 # one quoted word such as "pdf" is a topic, not a request; in Korean one word can be a request
                 request = any(" " in q.strip() or not q.isascii() for q in c.quoted)
-                if request or (c.share >= CLAIM and words >= 3 and not _family(a, b)):
+                only_name = shared <= na & nb  # the same product is not the same request
+                if request or (c.share >= CLAIM and len(shared) >= 3 and not only_name and not _family(a, b)):
                     out.append(c)
     return sorted(out, key=lambda c: (-len(c.quoted), -c.share, c.a.label, c.b.label))
 
@@ -191,7 +198,7 @@ def copies(items: list[Item]) -> list[Copy]:
                     continue
                 shared = len(sa & sb)
                 j = shared / (len(sa) + len(sb) - shared) if shared else 0.0
-                if j >= NEAR:
+                if j >= NEAR and (len(sa) >= 5 or a.text.split() == b.text.split()):  # "Run the script." twice is no copy
                     d = difference(a, b)
                     # reflowed text counts as the same: only words, not line breaks, are compared
                     same = likeness(a, b)[0]

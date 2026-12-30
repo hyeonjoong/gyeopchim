@@ -75,6 +75,9 @@ def _unquote(v: str) -> str:
     return v
 
 
+QUOTED_THEN_COMMENT = re.compile(r"""("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s+#.*""")
+
+
 def frontmatter(text: str) -> tuple[dict[str, str], str]:
     """Read the simple YAML that skills use: plain, quoted, folded and literal values. Nested maps become text."""
     lines = text.split("\n")
@@ -98,7 +101,9 @@ def frontmatter(text: str) -> tuple[dict[str, str], str]:
             out[k] = ("\n" if first[0] == "|" else " ").join(more).strip()
         else:
             v = " ".join([first, *more]).strip()
-            if v[:1] not in ("'", '"') and " #" in v:
+            if m := QUOTED_THEN_COMMENT.fullmatch(v):
+                v = m[1]
+            elif v[:1] not in ("'", '"') and " #" in v:
                 v = v[: v.index(" #")].rstrip()
             out[k] = _unquote(v)
     return out, "\n".join(lines[end + 1 :])
@@ -157,6 +162,8 @@ def _hashes(folder: Path) -> dict[str, str]:
             if len(out) >= MAX_FILES:
                 return out
             try:
+                if p.exists() and not p.is_file():  # reading a pipe would never end
+                    continue
                 size = p.stat().st_size
                 out[rel] = hashlib.sha256(p.read_bytes()).hexdigest() if size <= MAX_TEXT else f"size {size}"
             except OSError:
